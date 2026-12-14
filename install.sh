@@ -537,6 +537,19 @@ acquire_source() {
   return 0
 }
 
+# archive_commit <name> — print the upstream commit of a GitHub archive.
+# `git archive` (which GitHub uses) writes the commit id into the tarball's pax
+# header as "comment=<sha>". Prints "local" for a local override, "" if unknown.
+archive_commit() {
+  local name="$1" tarball="$TMP_DIR/$1/source.tar.gz"
+  if [ ! -f "$tarball" ]; then
+    echo "local"
+    return 0
+  fi
+  { gzip -dc "$tarball" 2>/dev/null | head -c 2048 | LC_ALL=C tr -c '[:alnum:]=\n' '\n' \
+      | sed -n 's/^comment=\([0-9a-f]\{40\}\)$/\1/p' | head -n 1; } || true
+}
+
 # Fetch all three sources. Our bundle is required; SCF + stellar-dev are best-effort.
 acquire_source "our-bundle" "$SOURCE_OUR_BUNDLE_URL" "$LOCAL_BUNDLE" \
   || fail "Failed to fetch our bundle (required)"
@@ -545,12 +558,20 @@ ok "our-bundle ready"
 SCF_AVAILABLE=true
 acquire_source "scf" "$SOURCE_SCF_URL" "$LOCAL_SCF" \
   || { warn "Failed to fetch SCF skills — installation will skip SCF"; SCF_AVAILABLE=false; }
-$SCF_AVAILABLE && ok "scf ready"
+SCF_COMMIT=""
+if $SCF_AVAILABLE; then
+  SCF_COMMIT=$(archive_commit scf)
+  ok "scf ready${SCF_COMMIT:+ (main @ ${SCF_COMMIT:0:7})}"
+fi
 
 STELLAR_DEV_AVAILABLE=true
 acquire_source "stellar-dev" "$SOURCE_STELLAR_DEV_URL" "$LOCAL_STELLAR_DEV" \
   || { warn "Failed to fetch Stellar dev skills — installation will skip them"; STELLAR_DEV_AVAILABLE=false; }
-$STELLAR_DEV_AVAILABLE && ok "stellar-dev ready"
+STELLAR_DEV_COMMIT=""
+if $STELLAR_DEV_AVAILABLE; then
+  STELLAR_DEV_COMMIT=$(archive_commit stellar-dev)
+  ok "stellar-dev ready${STELLAR_DEV_COMMIT:+ (main @ ${STELLAR_DEV_COMMIT:0:7})}"
+fi
 
 # --- Install ---
 log "Installing to $PREFIX..."
@@ -583,9 +604,13 @@ FLAT_SKILLS=""    # basenames (no .md) of flat-md installed skills
 install_folder_skill() {
   local skill_dir="$1"
   local skill_name
+  skill_dir="${skill_dir%/}"
   skill_name=$(basename "$skill_dir")
-  cp -Rf "$skill_dir" "$CLAUDE_SKILLS/$skill_name"
-  cp -Rf "$skill_dir" "$CODEX_SKILLS/$skill_name"
+  # Replace, don't merge: copying onto an existing folder keeps files that
+  # upstream deleted (BSD cp) or nests the new copy inside it (GNU cp).
+  rm -rf "${CLAUDE_SKILLS:?}/$skill_name" "${CODEX_SKILLS:?}/$skill_name"
+  cp -R "$skill_dir" "$CLAUDE_SKILLS/$skill_name"
+  cp -R "$skill_dir" "$CODEX_SKILLS/$skill_name"
   FOLDER_SKILLS="${FOLDER_SKILLS}${skill_name} "
 }
 
@@ -612,11 +637,6 @@ if [ -d "$OUR_SRC/skills" ]; then
     cp -f "$OUR_SRC/skills/SKILL_ROUTER.md" "$CLAUDE_SKILLS/"
     cp -f "$OUR_SRC/skills/SKILL_ROUTER.md" "$CODEX_SKILLS/"
   }
-  if [ -d "$OUR_SRC/skills/data" ]; then
-    mkdir -p "$CLAUDE_SKILLS/data" "$CODEX_SKILLS/data"
-    cp -Rf "$OUR_SRC/skills/data/"* "$CLAUDE_SKILLS/data/" 2>/dev/null || true
-    cp -Rf "$OUR_SRC/skills/data/"* "$CODEX_SKILLS/data/" 2>/dev/null || true
-  fi
 
   # Learning loop — the trace hook and CLI live outside the skills dir, under
   # the config dir (~/.stellar-build). The skill folders themselves (learning-loop,
@@ -710,6 +730,52 @@ if $STELLAR_DEV_AVAILABLE; then
   else
     warn "Stellar dev skills/ dir not found inside extracted archive"
   fi
+fi
+
+# 4. Prune skills a previous install put here that no source ships anymore.
+#    Only when every source was fetched: a failed download must not read as
+#    "upstream removed it".
+if [ -f "$MANIFEST_FILE" ] && $SCF_AVAILABLE && $STELLAR_DEV_AVAILABLE; then
+  PRUNED=0
+  while IFS= read -r old_path; do
+    [ -n "$old_path" ] || continue
+    old_name=$(basename "$old_path" .md)
+    # Only direct children of the two skill dirs, with a plain name.
+    case "$old_name" in
+      ""|.|..|*[!A-Za-z0-9._-]*) continue ;;
+    esac
+    case "$old_path" in
+      "$CLAUDE_SKILLS/$old_name"|"$CLAUDE_SKILLS/$old_name.md"|"$CODEX_SKILLS/$old_name"|"$CODEX_SKILLS/$old_name.md") ;;
+      *) continue ;;
+    esac
+    case " $FOLDER_SKILLS $FLAT_SKILLS " in
+      *" $old_name "*) continue ;;
+    esac
+    if [ -e "$old_path" ]; then
+      rm -rf "$old_path"
+      PRUNED=$((PRUNED + 1))
+    fi
+  done <<EOF_PRUNE
+$(read_manifest_array skillPaths || true)
+EOF_PRUNE
+  if [ "$PRUNED" -gt 0 ]; then
+    ok "Removed $PRUNED skill copies that upstream no longer ships"
+  fi
+fi
+
+# 5. Our data catalogs (lumenloop/, electric-capital/, ideas/, guides/). These
+#    go in last: stellar-dev ships a skill named "data" in the same folder, and
+#    its fresh install (or the prune) above removes whatever was there. Each
+#    catalog is replaced whole, so files dropped from a catalog don't linger.
+if [ -d "$OUR_SRC/skills/data" ]; then
+  for target in "$CLAUDE_SKILLS/data" "$CODEX_SKILLS/data"; do
+    mkdir -p "$target"
+    for item in "$OUR_SRC/skills/data/"*; do
+      [ -e "$item" ] || continue
+      rm -rf "${target:?}/$(basename "$item")"
+      cp -R "$item" "$target/"
+    done
+  done
 fi
 
 # Count: folder skills (with SKILL.md, max depth 2) + flat .md skills at depth 1
@@ -963,6 +1029,19 @@ done
 for s in $FLAT_SKILLS; do
   SKILL_PATHS_JSON="${SKILL_PATHS_JSON}\"$CLAUDE_SKILLS/$s.md\",\"$CODEX_SKILLS/$s.md\","
 done
+# A source that failed to download this run left its old skills in place:
+# keep them in the manifest so a later uninstall still removes them.
+if [ -f "$MANIFEST_FILE" ] && ! { $SCF_AVAILABLE && $STELLAR_DEV_AVAILABLE; }; then
+  while IFS= read -r old_path; do
+    [ -n "$old_path" ] && [ -e "$old_path" ] || continue
+    case "$SKILL_PATHS_JSON" in
+      *"\"$old_path\""*) ;;
+      *) SKILL_PATHS_JSON="${SKILL_PATHS_JSON}\"$old_path\"," ;;
+    esac
+  done <<EOF_KEEP
+$(read_manifest_array skillPaths || true)
+EOF_KEEP
+fi
 SKILL_PATHS_JSON="${SKILL_PATHS_JSON%,}"
 
 PERMS_JSON=""
@@ -971,7 +1050,7 @@ if [ -n "$PERMS_ADDED" ]; then
 fi
 
 cat > "$MANIFEST_FILE" <<MANIFEST
-{"installedBy":"$PRODUCT_NAME","installedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","prefix":"$PREFIX","skillPaths":[$SKILL_PATHS_JSON],"sharedPaths":["$CLAUDE_SKILLS/data","$CLAUDE_SKILLS/SKILL_ROUTER.md","$CODEX_SKILLS/data","$CODEX_SKILLS/SKILL_ROUTER.md"],"permissionsAdded":[$PERMS_JSON],"traceHook":"$HOOK_CMD","hooksDir":"$HOOKS_DIR","codexHooks":"$CODEX_HOOKS","settingsFile":"$CLAUDE_SETTINGS","ravenClaude":$RAVEN_CLAUDE,"ravenCodex":$RAVEN_CODEX,"docsMcpClaude":$DOCS_MCP_CLAUDE,"docsMcpCodex":$DOCS_MCP_CODEX}
+{"installedBy":"$PRODUCT_NAME","installedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","prefix":"$PREFIX","skillPaths":[$SKILL_PATHS_JSON],"sharedPaths":["$CLAUDE_SKILLS/data","$CLAUDE_SKILLS/SKILL_ROUTER.md","$CODEX_SKILLS/data","$CODEX_SKILLS/SKILL_ROUTER.md"],"permissionsAdded":[$PERMS_JSON],"traceHook":"$HOOK_CMD","hooksDir":"$HOOKS_DIR","codexHooks":"$CODEX_HOOKS","settingsFile":"$CLAUDE_SETTINGS","ravenClaude":$RAVEN_CLAUDE,"ravenCodex":$RAVEN_CODEX,"docsMcpClaude":$DOCS_MCP_CLAUDE,"docsMcpCodex":$DOCS_MCP_CODEX,"sources":{"scf":"$SCF_COMMIT","stellar-dev":"$STELLAR_DEV_COMMIT"}}
 MANIFEST
 ok "Wrote manifest to $MANIFEST_FILE"
 
@@ -1040,7 +1119,9 @@ _welcome_card() {
   echo ""
 
   # Footer stats
-  printf "  ${D}${SKILL_COUNT} skills installed${R} ${K}·${R} ${D}728 ecosystem projects${R} ${K}·${R} ${D}9027 catalogued repos${R}\n"
+  local eco_count
+  eco_count=$(sed -n 's/.*"projects": *\([0-9][0-9]*\).*/\1/p' "$CLAUDE_SKILLS/data/lumenloop/meta.json" 2>/dev/null | head -n 1 || true)
+  printf "  ${D}${SKILL_COUNT} skills installed${R} ${K}·${R} ${D}${eco_count:-~1000} ecosystem projects${R} ${K}·${R} ${D}9027 catalogued repos${R}\n"
   echo ""
 }
 _welcome_card
