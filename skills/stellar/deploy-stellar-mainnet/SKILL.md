@@ -102,8 +102,8 @@ After successful deploy:
 
 **Ecosystem distribution:**
 - [ ] Announce on X / Discord with contract ID and a `stellar.expert` link to verify
-- [ ] Submit project to lumenloop.com if not already listed
-- [ ] Open PR to `github.com/lumenloop/stellar-ecosystem-db` adding a YAML entry — free distribution to the Stellar ecosystem
+- [ ] Get the project listed on Lumen Loop at [lumenloop.com/get-listed](https://lumenloop.com/get-listed) if it isn't already. The listing flows into `lumenloop/stellar-ecosystem-db`, the Lumen Loop API and the Raven MCP — free distribution to the Stellar ecosystem and to AI agents
+- [ ] Give the mainnet contract IDs when you request the listing, or suggest them as a change on the project's Lumen Loop page. Don't open a PR on `stellar-ecosystem-db`: Lumen Loop generates that repo and doesn't merge PRs. Fix a wrong entry through an issue there or on the project's Lumen Loop page
 
 **Funding / grants:**
 - [ ] If pre-launch SCF Build Award already received: prepare tranche reports — route to `scf-tranche-reporter`

@@ -14,7 +14,7 @@ curl -fsSL https://raw.githubusercontent.com/kaankacar/stellar-build/main/instal
 
 **46 skills across the full journey:**
 
-- **Idea phase.** Discover what to build on Stellar, validate against the 728-project ecosystem and ~9000-repo developer activity signal, cross-reference with broader investor thesis (a16z, YC, Alliance DAO), and watch the live SCF round.
+- **Idea phase.** Discover what to build on Stellar, validate against the Lumen Loop ecosystem directory (~1,000 projects, live API plus bundled snapshot) and ~9000-repo developer activity signal, cross-reference with broader investor thesis (a16z, YC, Alliance DAO), and watch the live SCF round.
 - **Planning phase.** PRD, UX design, and product brief, driven by personas from the SDF DevRel team.
 - **Solutioning phase.** Architecture, epics, stories, plus deep Soroban + dapp + asset knowledge from `stellar/stellar-dev-skill`.
 - **Implementation phase.** Story-driven dev, code review, and debugging.
@@ -32,7 +32,7 @@ The installer also connects the [Stellar Docs MCP server](https://developers.ste
 
 **Curated data layer:**
 
-- The full LumenLoop ecosystem catalog (728 projects, SCF rounds, audits, tokens)
+- The full Lumen Loop ecosystem catalog (972 projects at the last build: SCF and SDF funding, relations between projects, operating status, audits, tokens, Soroban contracts). The find, landscape and SCF-round skills query the live [Lumen Loop API](https://api.lumenloop.com/v1/docs) first (keyless, no account) and fall back to this snapshot. Field guide: `skills/data/lumenloop/README.md`
 - Electric Capital's Stellar developer taxonomy (9,027 catalogued repos, with bootcamp-noise filtering instructions baked into the skills)
 - Stellar Foundation's ecosystem-resources reference docs
 - Broader crypto market thesis catalogs: a16z Big Ideas 2025, a16z State of Crypto 2025, YC Requests for Startups, every YC-backed crypto company, Alliance DAO published ideas
@@ -103,7 +103,7 @@ what should I build on Stellar?
 
 # 2. Validate against existing ecosystem
 who are my competitors?
-  → stellar-competitive-landscape queries the 728-project DB
+  → stellar-competitive-landscape queries the Lumen Loop directory
 
 # 3. Plan with Nicole
 talk to Nicole, let's write a PRD
@@ -134,7 +134,7 @@ draft my SCF submission        → scf-submission-drafter
 
 The install pulls from four canonical sources at install time:
 
-1. **This repo** (`kaankacar/stellar-build`). 20 paraphrased BMAD methodology skills, 5 new Stellar-specific skills, 4 learning-loop skills, the installer, plus the bundled data layer: LumenLoop's 728-project ecosystem catalog (converted to JSON at build time), Electric Capital's 9,027-repo Stellar taxonomy, and the broader market thesis catalogs (a16z Big Ideas, a16z State of Crypto, YC Requests for Startups, YC crypto companies, Alliance DAO ideas).
+1. **This repo** (`kaankacar/stellar-build`). 20 paraphrased BMAD methodology skills, 5 new Stellar-specific skills, 4 learning-loop skills, the installer, plus the bundled data layer: Lumen Loop's ecosystem catalog (converted to JSON at build time by `tools/yaml-to-json.sh`), Electric Capital's 9,027-repo Stellar taxonomy, and the broader market thesis catalogs (a16z Big Ideas, a16z State of Crypto, YC Requests for Startups, YC crypto companies, Alliance DAO ideas).
 2. **`lumenloop/awesome-stellar-community-fund`.** 10 SCF lifecycle skills.
 3. **`stellar/stellar-dev-skill`.** 7 Stellar dev knowledge modules (Soroban, dapp, assets, data, agentic-payments, zk-proofs, standards).
 
@@ -242,7 +242,9 @@ Project-local installs don't conflict with each other or with a global install. 
 curl -fsSL https://raw.githubusercontent.com/kaankacar/stellar-build/main/install.sh | bash -s -- --update
 ```
 
-This re-runs the install, pulling fresh versions of all sources. Skills you've added manually to `~/.claude/skills/` from other places are untouched.
+This re-runs the install and pulls the latest `main` of every source. Each skill folder is replaced, not merged, so files removed upstream go away too, and skills an upstream repo dropped are removed. The installer prints the upstream commit it installed (`stellar-dev ready (main @ 5a40eb3)`) and records it in `~/.stellar-build/manifest.json` under `sources`. Skills you've added manually to `~/.claude/skills/` from other places are untouched.
+
+A first install always gets the latest skills. After that, skills only change when you run `--update`.
 
 > **Note (July 2026):** the config dir moved from `~/.stellar` to `~/.stellar-build` — the old location collided with the Stellar CLI's deprecated global config dir and triggered its deprecation notices. Updating migrates your manifest, traces, and learned profile automatically; anything else in `~/.stellar` (e.g. Stellar CLI files) is left untouched.
 
@@ -260,7 +262,8 @@ The manifest at `~/.stellar-build/manifest.json` (or `$PREFIX/.stellar-build/man
 - **[BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)** (MIT). Methodology skill backbone. Personas paraphrased to match the SDF DevRel team.
 - **[stellar/stellar-dev-skill](https://github.com/stellar/stellar-dev-skill)** (Apache 2.0). Official Stellar developer skills, fetched as-is from upstream at install time.
 - **[lumenloop/awesome-stellar-community-fund](https://github.com/lumenloop/awesome-stellar-community-fund)**. SCF grant lifecycle skills.
-- **[lumenloop/stellar-ecosystem-db](https://github.com/lumenloop/stellar-ecosystem-db)**. 728-project Stellar ecosystem database.
+- **[lumenloop/stellar-ecosystem-db](https://github.com/lumenloop/stellar-ecosystem-db)**. Stellar ecosystem database (CC BY 4.0), exported from Lumen Loop.
+- **[Lumen Loop API](https://api.lumenloop.com/v1/docs)**. Live directory and SCF funding data.
 - **[electric-capital/open-dev-data](https://github.com/electric-capital/open-dev-data)** (MIT + CC-BY 4.0). Developer activity taxonomy.
 - **[stellar/ecosystem-resources](https://github.com/stellar/ecosystem-resources)**. Curated Stellar reference docs.
 

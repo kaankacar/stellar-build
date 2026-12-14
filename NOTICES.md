@@ -67,7 +67,7 @@ The 10 SCF lifecycle skills are fetched directly from the upstream repo at insta
 
 **Source**: [github.com/lumenloop/stellar-ecosystem-db](https://github.com/lumenloop/stellar-ecosystem-db)
 
-The 728-project ecosystem database (YAML files in `projects/`) is fetched at install time and converted to JSON for skill consumption. Attribution: LumenLoop.
+The ecosystem database (YAML files in `projects/` and `contracts/`, CC BY 4.0) is converted to JSON by `tools/yaml-to-json.sh` when the bundle is built, and ships in `skills/data/lumenloop/`. `meta.json` there records the source commit. Skills also query the live Lumen Loop API (`https://api.lumenloop.com/v1`). Attribution: Lumen Loop.
 
 ---
 

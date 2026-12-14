@@ -1,0 +1,17 @@
+{
+  "source": "https://github.com/lumenloop/stellar-ecosystem-db",
+  "source_commit": "eebc033b32be3f68609d8b924e4b118611742630",
+  "schema": "https://github.com/lumenloop/stellar-ecosystem-db/blob/main/SCHEMA.md",
+  "built_at": "2026-12-14T16:27:25Z",
+  "live_api": "https://api.lumenloop.com/v1",
+  "counts": {
+    "projects": 972,
+    "scf_funded_projects": 730,
+    "funding_entries": 792,
+    "scf_rounds": 59,
+    "audits": 87,
+    "tokens": 35,
+    "contracts": 412,
+    "relation_edges": 270
+  }
+}
