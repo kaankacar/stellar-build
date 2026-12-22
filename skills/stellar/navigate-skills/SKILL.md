@@ -11,7 +11,7 @@ Scan `~/.claude/skills/` for: (a) skill folders with `SKILL.md`, (b) flat `.md` 
 
 - **Idea** — `find-stellar-idea`, `brainstorming`, `advanced-elicitation`, `stellar-competitive-landscape`, `scf-round-watcher`, `justin-analyst`
 - **Planning** — `prfaq`, `product-brief`, `prd`, `nicole-pm`, `kaan-ux-designer`, `create-ux-design`
-- **Solutioning** — `tyler-architect`, `create-architecture`, `create-epics-and-stories`, `soroban`, `dapp`, `assets`, `data`, `agentic-payments`, `zk-proofs`, `standards`
+- **Solutioning** — `tyler-architect`, `create-architecture`, `create-epics-and-stories`, `stellar-smart-contracts`, `stellar-dapp`, `stellar-assets`, `stellar-data`, `stellar-agentic-payments`, `stellar-zk-proofs`, `stellar-standards`, `stellar-cross-chain`, `stellar-post-quantum`
 - **Implementation** — `elliot-dev`, `dev-story`, `investigate`, `party-mode`
 - **Review** — `code-review`, `review-edge-case-hunter`
 - **Launch** — `deploy-stellar-mainnet`, `scf-prescreen-checker`, `scf-interest-form-drafter`, `scf-submission-drafter`, `scf-budget-builder`, `scf-competitor-analyst`, `scf-referral-preparer`, `scf-reviewer`, `scf-round-reviewer`, `scf-tranche-reporter`, `fetch-external-doc`

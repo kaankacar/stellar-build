@@ -40,7 +40,7 @@ SOFTWARE.
 **Source**: [github.com/stellar/stellar-dev-skill](https://github.com/stellar/stellar-dev-skill)
 **License**: Apache License 2.0
 
-The 7 Stellar dev knowledge modules (`soroban`, `dapp`, `assets`, `data`, `agentic-payments`, `zk-proofs`, `standards`) are fetched directly from the canonical upstream repo at install time. No modifications.
+The 9 Stellar dev knowledge modules (`stellar-smart-contracts`, `stellar-dapp`, `stellar-assets`, `stellar-data`, `stellar-agentic-payments`, `stellar-zk-proofs`, `stellar-standards`, `stellar-cross-chain`, `stellar-post-quantum`) are fetched directly from the canonical upstream repo at install time. No modifications.
 
 License: https://www.apache.org/licenses/LICENSE-2.0
 
