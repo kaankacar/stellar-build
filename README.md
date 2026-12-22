@@ -136,7 +136,7 @@ The install pulls from four canonical sources at install time:
 
 1. **This repo** (`kaankacar/stellar-build`). 20 paraphrased BMAD methodology skills, 5 new Stellar-specific skills, 4 learning-loop skills, the installer, plus the bundled data layer: Lumen Loop's ecosystem catalog (converted to JSON at build time by `tools/yaml-to-json.sh`), Electric Capital's 9,027-repo Stellar taxonomy, and the broader market thesis catalogs (a16z Big Ideas, a16z State of Crypto, YC Requests for Startups, YC crypto companies, Alliance DAO ideas).
 2. **`lumenloop/awesome-stellar-community-fund`.** 10 SCF lifecycle skills.
-3. **`stellar/stellar-dev-skill`.** 7 Stellar dev knowledge modules (Soroban, dapp, assets, data, agentic-payments, zk-proofs, standards).
+3. **`stellar/stellar-dev-skill`.** 9 Stellar dev knowledge modules (`stellar-smart-contracts`, `stellar-dapp`, `stellar-assets`, `stellar-data`, `stellar-agentic-payments`, `stellar-zk-proofs`, `stellar-standards`, `stellar-cross-chain`, `stellar-post-quantum`).
 
 We don't redistribute upstream content from sources 2-3. Instead, the installer points your machine at the canonical sources. See [NOTICES.md](./NOTICES.md) for attribution and licenses.
 

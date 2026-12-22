@@ -35,13 +35,15 @@
 | "talk to Tyler", "system architect", "technical design", "architecture decisions" | `tyler-architect` |
 | "create architecture", "design the system", "technical solution design" | `create-architecture` |
 | "create epics and stories", "break this into stories", "work breakdown" | `create-epics-and-stories` |
-| "Soroban contracts", "write a smart contract", "Rust SDK", "contract patterns" | `soroban` |
-| "build a frontend", "wallet integration", "Freighter", "Stellar Wallets Kit", "Smart Account Kit" | `dapp` |
-| "Stellar assets", "trustlines", "SAC", "Stellar Asset Contract" | `assets` |
-| "Stellar RPC", "Horizon API", "indexer", "fetch on-chain data" | `data` |
-| "agentic payments", "x402", "MPP", "AI-driven payments", "Charge + Channel" | `agentic-payments` |
-| "ZK proofs", "zero-knowledge", "BLS12-381", "BN254", "Poseidon" | `zk-proofs` |
-| "SEPs", "CAPs", "Stellar standards", "protocol proposals" | `standards` |
+| "Soroban contracts", "write a smart contract", "Rust SDK", "contract patterns" | `stellar-smart-contracts` |
+| "build a frontend", "wallet integration", "Freighter", "Stellar Wallets Kit", "Smart Account Kit" | `stellar-dapp` |
+| "Stellar assets", "trustlines", "SAC", "Stellar Asset Contract" | `stellar-assets` |
+| "Stellar RPC", "Horizon API", "indexer", "fetch on-chain data" | `stellar-data` |
+| "agentic payments", "x402", "MPP", "AI-driven payments", "Charge + Channel" | `stellar-agentic-payments` |
+| "ZK proofs", "zero-knowledge", "BLS12-381", "BN254", "Poseidon" | `stellar-zk-proofs` |
+| "SEPs", "CAPs", "Stellar standards", "protocol proposals" | `stellar-standards` |
+| "cross-chain", "bridge to Stellar", "CCTP", "Axelar", "LayerZero" | `stellar-cross-chain` |
+| "post-quantum", "quantum-safe", "ML-DSA", "CAP-87" | `stellar-post-quantum` |
 
 ## Implementation phase — building
 

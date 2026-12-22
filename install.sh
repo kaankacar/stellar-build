@@ -764,8 +764,9 @@ EOF_PRUNE
 fi
 
 # 5. Our data catalogs (lumenloop/, electric-capital/, ideas/, guides/). These
-#    go in last: stellar-dev ships a skill named "data" in the same folder, and
-#    its fresh install (or the prune) above removes whatever was there. Each
+#    go in last: before v2.0.0, stellar-dev shipped a skill named "data" in this
+#    folder (now "stellar-data"). On the first install after that rename, the
+#    prune above removes the old copy and the whole folder with it. Each
 #    catalog is replaced whole, so files dropped from a catalog don't linger.
 if [ -d "$OUR_SRC/skills/data" ]; then
   for target in "$CLAUDE_SKILLS/data" "$CODEX_SKILLS/data"; do
